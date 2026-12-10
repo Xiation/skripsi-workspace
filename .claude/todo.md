@@ -1,6 +1,6 @@
 # TODO
 
-Diperbarui 1 Desember 2026. File kerja ada di `doc/main/`.
+Diperbarui 8 Desember 2026 (malam). File kerja ada di `doc/main/`.
 
 ## Ditunda sampai setelah ujian proposal (diputuskan 8 Desember 2026)
 
@@ -9,8 +9,33 @@ Abyan membawa naskah ke ujian apa adanya, lalu meninjau butir berikut setelahnya
 - [ ] Catatan pribadi yang masih menempel di naskah: batasan 5 "(kayaknya ini ga perlu)", dan catatan di 1.6, tabel 3.6.2, 3.5.3, dan judul 3.7.7.
 - [ ] Tiga hal yang sengaja tidak masuk naskah (aturan pilihan tengah ExDark, prosedur pemilihan checkpoint, batasan data latih kecil): lihat `doc/catatan-pertimbangan.md` bagian C.
 - [x] Placeholder angka Bab 3 ([n], [t detik], [Hz], [nilai awal]) dihapus dan tabel kebutuhan sistem 3.4 dihapus (8 Desember 2026, lihat `doc/perubahan-analisis-sistem-dan-placeholder.md`).
-- [ ] Penomoran tabel dan gambar Bab 3 yang masih placeholder ([x], [z], [XX], Gambar [XX]); nomor Tabel [XX] bergeser satu karena tabel kebutuhan sistem hilang.
 - [ ] Periksa log 50 sampai 100 frame pertama di pengujian awal untuk memutuskan jumlah frame pemanasan (kalimat warm-up di 3.6.2 sudah memakai "dapat lebih lambat").
+
+## Sisa penyesuaian sebelum ujian (dicatat 8 Desember 2026, malam)
+
+Sudah diterapkan hari ini:
+- [x] Desimal diseragamkan: koma untuk nilai, titik untuk nama metrik "mAP@0.5" (Bab 2 baris 7, 11, 13, 130; Bab 3 baris 91).
+- [x] "apabila" menjadi "jika" (Bab 3, 3.7.4); "di mana" di Bab 2 baris 7 menjadi "bahkan"; "Weng dan Niu" menjadi "Weng & Niu"; "analisis kebutuhan sistem" menjadi "analisis sistem" (Bab 1 baris 72); "et al" menjadi "et al." (Bab 2).
+- [x] Nomor gambar terisi: Bab 2 Gambar 2.1 sampai 2.5 (rujukan lama 2.5 dan 2.7 diubah menjadi 2.3 dan 2.5), Bab 3 Gambar 3.1 sampai 3.3. Gambar 3.3 belum punya caption.
+
+Menunggu keputusan Abyan, semuanya ada di `doc/perubahan-sisa-pra-ujian.md` (belum diterapkan):
+- [ ] **R1:** "di mana" menjadi "dengan" di Bab 2 (baris 45, 67, 83, 94, 150, 163, 169), plus ",," di baris 49.
+- [ ] **R2:** kalimat rujukan untuk Gambar 2.1 dan 2.4 (belum disebut di teks).
+- [ ] **R3:** nomor tabel Bab 3 (Tabel 3.1 sampai 3.5) dan opsi judul tabel.
+- [x] **R4, kalimat 3.7.5:** usulan A diterapkan, `[ISI: alat penghitung GFLOPs]` dihapus (8 Desember 2026). Alat ditulis di laporan akhir.
+- [ ] **R5:** daftar keterangan Persamaan (2.1) dirapikan (tanda baca, $E_0$ ganda, $N$ belum dijelaskan, $n$ indeks vs jumlah) dan Persamaan (2.5) opsional.
+- [ ] **R4, tabel:** "Model terkuantisasi" menjadi "Model terlatih" di Tabel parameter evaluasi baris 7 (belum diterapkan).
+
+Di luar naskah markdown:
+- [ ] Sinkronisasi daftar pustaka ke Word (Hummel, Woo, Zhuo, Cui, Ma, Texas Instruments, perbaikan Zheng dan Kong).
+- [ ] Caption Gambar 2.1: Word lama menulis "Li et al., 2021", markdown "Li et al., 2022". Pastikan tahun yang benar.
+- [ ] Gambar 3.1 direvisi (8 Desember 2026): `doc/main/images/gambar-3-1-diagram-sistem.png`, dibuat oleh `src/draw/gambar_3_1.py` (opsi `-o` jalur keluaran, `--skala`, `--tema berwarna|cetak`, `--transparan`; tema ada di `src/draw/tema_*.toml`, versi cetak hitam-putih: `doc/main/images/gambar-3-1-diagram-sistem-cetak.png`), yang memakai pustaka umum `src/draw/diagram_blok.py` (bisa dipakai untuk diagram lain, cara pakai di docstring-nya). Menunggu Abyan cek isi dan tata letaknya, lalu ganti gambar lama (`diagram_blok_sistem(1).png`) di Word. Catatan di naskah baris 73 belum diubah.
+- [ ] Gambar 3.2 (diagram perangkat keras) dan Gambar 3.3 (alur program inferensi): gambar dan caption belum ada.
+
+## Ditunda ke tengah penelitian: pengukuran daya PMIC menggantikan INA219 (diputuskan Abyan 10 Desember 2026)
+
+Naskah proposal tetap memakai INA219. Peralihan ke PMIC (`vcgencmd pmic_read_adc`, prototipe `src/measurement/pmic_read.py`) dipertimbangkan lagi di tengah penelitian, bila INA219 bermasalah. Rencana cadangan sudah siap di `doc/pertimbangan-pengukuran-daya-pmic.md` (pilihan A/B, percobaan kecil, 22 titik naskah yang terdampak dengan usulan kalimat). Jangan menerapkannya ke naskah sebelum Abyan meminta.
+- [ ] Bila jadi beralih: putuskan A (PMIC saja) atau B (PMIC + karakterisasi sekali), kabari Mas Lukman, terapkan P1-1 sampai P3-22, ganti Gambar 3.1 dan 3.2, ganti entri daftar pustaka (hapus Texas Instruments, tambah Arm), ubah `doc/stress-test-formulasi-masalah.md` baris 27.
 
 ## Penyelarasan setelah revisi rumusan 1.2 (1 Desember 2026)
 
@@ -133,7 +158,7 @@ Butir A1 sampai A9 sudah diterapkan ke Bab 3 (1 Desember 2026). Saat itu, setiap
 - [x] 3.5.1: paragraf INA219 dimasukkan tanpa persamaan shunt dan tanpa varian (8 Desember 2026). Gambar skema masih perlu dibuat. Semula: masukkan paragraf INA219, persamaan shunt, dan Gambar skema dari `doc/archive/simpanan-bab3-rancangan-sistem.md`, plus entri Texas Instruments (2015) di daftar pustaka.
 - [x] 3.5.3: alasan YOLO11n dicek, klaim kecepatan kini dari FPS terukur Zheng (8 Desember 2026).
 - [x] Everingham dan Padilla tidak dipakai lagi: Tabel 3.7 baris 6 kini mengacu Zheng et al. (2026) dan Jabbar et al. (2026) (8 Desember 2026).
-- [ ] Placeholder: [x], [z], [XX], [n], [t detik], [Hz], [nilai awal]. Nanti, sekalian dengan revisi arah kalimat Bab 3 oleh Abyan.
+- [x] Placeholder [n], [t detik], [Hz], [nilai awal] dihapus (8 Desember 2026). Sisanya: nomor tabel dan `[ISI: alat penghitung GFLOPs]`, lihat bagian "Sisa penyesuaian sebelum ujian" di atas.
 
 ## Selesai
 

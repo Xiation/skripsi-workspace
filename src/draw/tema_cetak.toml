@@ -1,0 +1,51 @@
+# Tema cetak: hitam-putih untuk skripsi yang dicetak tanpa warna.
+# Prinsipnya: warna diganti tingkat keabuan yang berbeda jelas, dan perbedaan jenis garis dibawa oleh
+# tebal serta pola garis (bukan warna). Cek hasilnya dengan mencetak atau mengubah ke grayscale.
+# Pengaturan yang tidak ditulis (ukuran huruf, font, bentuk kepala panah, dst) memakai bawaan.
+
+[warna]
+teks = "#000000"
+label = "#000000"
+latar = "#FFFFFF"
+
+# Gaya kotak: tingkat abu-abu berbeda untuk membedakan kelompok. Tepi selalu hitam.
+[kotak.putih]
+isi = "#FFFFFF"
+garis = "#000000"
+[kotak.abu]       # komponen bantu/offline (kamera, instrumen lux, multimeter): putih, dibedakan oleh bingkai putus-putus
+isi = "#FFFFFF"
+garis = "#000000"
+[kotak.hijau]     # laptop: abu muda
+isi = "#EBEBEB"
+garis = "#000000"
+[kotak.biru]      # Raspberry Pi 5: abu sedang
+isi = "#D0D0D0"
+garis = "#000000"
+[kotak.kuning]    # jalur daya: abu tua (teks hitam tetap terbaca)
+isi = "#B8B8B8"
+garis = "#000000"
+
+# Bingkai: dibedakan oleh tebal dan pola garis, semuanya hitam.
+[bingkai.hitam]
+garis = "#000000"
+[bingkai.biru]    # unit uji: garis tebal
+garis = "#000000"
+tebal = 5
+[bingkai.hijau]
+garis = "#000000"
+tebal = 3
+[bingkai.abu]     # tahap offline dan jalur daya: putus-putus
+garis = "#000000"
+putus = true
+
+# Panah: jalur daya digambar paling tebal, perekaman dan verifikasi putus-putus.
+[panah.data]
+warna = "#000000"
+tebal = 3
+[panah.daya]
+warna = "#000000"
+tebal = 6
+[panah.putus]
+warna = "#000000"
+putus = true
+tebal = 3

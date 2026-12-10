@@ -206,7 +206,7 @@ dengan $C$ adalah jumlah kelas.
 
 ### 3.7.5 Ukuran Model
 
-Ukuran model dinyatakan dengan jumlah parameter dan GFLOPs, yaitu jumlah operasi floating point per inferensi untuk satu frame pada resolusi masukan yang sama. Pada pipeline dua tahap, nilainya adalah jumlah milik enhancer dan detektor. Kedua nilai ini adalah ukuran teoretis yang dilaporkan sebagai karakteristik model, dan dihitung dengan alat dan konvensi yang sama untuk kedua pendekatan `[ISI: alat penghitung GFLOPs]`.
+Ukuran model dinyatakan dengan jumlah parameter dan GFLOPs, yaitu jumlah operasi floating point per inferensi untuk satu frame pada resolusi masukan yang sama. Pada pipeline dua tahap, nilainya adalah jumlah milik enhancer dan detektor. Kedua nilai ini adalah ukuran teoretis yang dilaporkan sebagai karakteristik model, dan dihitung dengan alat dan konvensi yang sama untuk kedua pendekatan.
 
 ### 3.7.6 mAP per Joule
 

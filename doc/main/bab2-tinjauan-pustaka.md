@@ -46,7 +46,7 @@ Di mana:
 - $x$ adalah koordinat spasial piksel
 - $E_0(x)$ adalah citra masukan
 - $I(x)$ adalah citra masukan yang dinormalisasi pada rentang 0 hingga 1, dan $E_0(x)$ adalah keadaan awal iterasi yang sama dengan citra masukan,
-- $E_n(x)$ adalah citra hasil iterasi ke-$n$, dan $E_N(x)$ adalah citra keluaran akhir,,
+- $E_n(x)$ adalah citra hasil iterasi ke-$n$, dan $E_N(x)$ adalah citra keluaran akhir,
 - $n$ adalah jumlah iterasi kurva, jumlah iterasi kurva pada zero-DCE adalah 8 (Li et al., 2022)
 - $\alpha_n(x) \in [-1, 1]$ adalah peta parameter kurva. Nilai $\alpha_n(x) > 0$ mencerahkan piksel, $\alpha_n(x) < 0$ menggelapkannya, dan $\alpha_n(x) = 0$ mempertahankan intensitas asli.
 

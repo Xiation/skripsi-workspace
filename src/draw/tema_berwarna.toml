@@ -1,0 +1,64 @@
+# Tema berwarna (bawaan). Semua pengaturan yang tersedia ada di sini, nilainya sama dengan bawaan kode.
+# Berkas tema lain boleh menulis sebagian saja; yang tidak ditulis memakai bawaan.
+# Posisi, ukuran kotak, dan isi teks sengaja tidak ada di sini: itu urusan tiap gambar.
+
+# [font]
+# Satu jalur, atau daftar kandidat yang dicoba berurutan (jalur font beda tiap mesin).
+# Bawaan: Liberation Sans, lalu Arial, lalu DejaVu Sans.
+# regular = ["/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf", "arial.ttf"]
+# tebal   = ["/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf", "arialbd.ttf"]
+
+[ukuran]            # ukuran huruf (piksel logis; teks otomatis dikecilkan jika melebihi lebar kotak)
+judul = 30          # judul kotak (tebal)
+sub = 25            # teks di bawah judul
+label = 24          # keterangan di dekat panah
+judul_bingkai = 26  # judul bingkai
+
+[warna]
+teks = "#111111"
+label = "#222222"
+latar = "#FFFFFF"   # latar gambar, juga latar di belakang keterangan panah. "transparan" = tanpa latar (PNG RGBA)
+
+[garis]
+radius_kotak = 16
+radius_bingkai = 22
+kepala_panjang = 24   # panjang kepala panah
+kepala_setengah = 10  # setengah lebar kepala panah
+dash = 14             # panjang goresan garis putus-putus
+jeda = 9              # panjang celah garis putus-putus
+
+[keluaran]
+skala = 2             # pengali ukuran berkas terhadap koordinat logis (bisa ditimpa lewat --skala)
+
+# Gaya kotak: isi, garis (warna tepi), tebal. Nama gaya bebas, tambahkan sesuka hati: [kotak.nama_baru]
+[kotak.putih]
+isi = "#FFFFFF"
+[kotak.biru]
+isi = "#DDEBF7"
+[kotak.kuning]
+isi = "#FFF2CC"
+[kotak.hijau]
+isi = "#E2EFDA"
+[kotak.abu]
+isi = "#F2F2F2"
+
+# Gaya bingkai: garis, tebal, putus (true = putus-putus), warna_judul (kosong = sama dengan garis)
+[bingkai.hitam]
+garis = "#404040"
+[bingkai.biru]
+garis = "#2F5597"
+tebal = 4
+[bingkai.hijau]
+garis = "#548235"
+[bingkai.abu]
+garis = "#595959"
+putus = true
+
+# Gaya panah: warna, putus, tebal
+[panah.data]
+warna = "#404040"
+[panah.daya]
+warna = "#C00000"
+[panah.putus]
+warna = "#595959"
+putus = true
