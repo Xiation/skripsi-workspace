@@ -6,7 +6,8 @@ Diperbarui 8 Desember 2026 (malam). File kerja ada di `doc/main/`.
 
 - [x] uv, ruff, dan pyright siap (`pyproject.toml`, `ruff.toml`, `uv.lock`, `.python-version` 3.12). Grup: `dev` (bawaan), `train` (laptop), `pi`, `analysis`; `train` dan `pi` sengaja tidak boleh dipasang bersamaan (konflik OpenCV). Perintah: `uv sync`, `uv run ruff check`, `uv run pyright`, `uv run pytest`.
 - [x] Kode yang ada dirapikan: ruff dan pyright bersih, 9 tes lulus, Gambar 3.1 (empat varian) identik piksel demi piksel.
-- [ ] Kerangka CA-Zero-DCE++ di `src/lowlight/` (ditulis sendiri dari deskripsi paper dan Li et al., 2022).
+- [x] Kerangka CA-Zero-DCE++ di `src/lowlight/enhancer/` (ditulis sendiri dari deskripsi paper dan Li et al., 2022), 23 tes.
+- [x] Skrip data ExDark ke format YOLO: `src/lowlight/data/exdark.py` (`uv run python -m lowlight.data.exdark --help`). Instance aturan pilihan-tengah: bottle 1.593, chair 2.377, cup 1.656, people 2.791 (rasio 1,8). Konversi dengan citra nyata belum dijalankan (citra ExDark belum diunduh).
 
 ## Ditunda sampai setelah ujian proposal (diputuskan 8 Desember 2026)
 

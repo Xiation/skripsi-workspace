@@ -8,9 +8,9 @@ Prioritas utama: persiapan sempro (slide, latihan tanya jawab). Software hanya y
 
 - [x] Cek ketersediaan kode CA-Zero-DCE++: tidak ditemukan, ditulis sendiri dari deskripsi paper.
 - [x] Lingkungan uv, ruff, pyright, pytest.
-- [ ] Kerangka CA-Zero-DCE++ di `src/lowlight/enhancer/` (channel attention, DCE-Net, loss, kurva) beserta tes bentuk keluaran dan jumlah parameter.
+- [x] Kerangka CA-Zero-DCE++ di `src/lowlight/enhancer/` (channel attention, DCE-Net, loss, kurva) beserta tes bentuk keluaran dan jumlah parameter.
 - [ ] Uji kelayakan INT8 di Pi 5: YOLO11n ke ONNX, kuantisasi statis, bandingkan latensi FP32 dan INT8. Hasilnya untuk jawaban lisan, bukan untuk naskah.
-- [ ] Skrip data: subset ExDark empat kelas ke format label YOLO.
+- [x] Skrip data: `src/lowlight/data/exdark.py` mengonversi subset ExDark empat kelas ke label YOLO. Seleksi terverifikasi pada anotasi asli (4.193, 2.056, dan 2.542 citra untuk aturan semua, indoor, dan pilihan-tengah). Konversi dengan citra nyata belum dijalankan karena citra ExDark belum diunduh.
 - [ ] Komponen tahap inferensi (praproses, backend ONNX Runtime, pascaproses) dan `SequentialRunner`, tanpa pengukuran daya dulu.
 
 Ditunda sampai sesudah sempro karena bergantung pada keputusan penguji: pelatihan penuh, perekaman data uji, perakitan jalur daya.
