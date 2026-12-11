@@ -8,20 +8,21 @@ Contoh pemakaian diagram_blok. Ubah isi, posisi, atau gaya di fungsi buat() lalu
     python3 src/draw/gambar_3_1.py --skala 3             # resolusi lebih tinggi
     python3 src/draw/gambar_3_1.py --tema ~/tema_saya.toml
 """
+
 import argparse
 import sys
 from pathlib import Path
 
 # diagram_blok.py satu folder dengan berkas ini, jadi impor tetap jalan dari folder mana pun
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from diagram_blok import Diagram, Grid, Tema  # noqa: E402
+from diagram_blok import Diagram, Grid, Tema
 
 # src/draw/gambar_3_1.py -> parents[2] = akar workspace
 FOLDER_BAWAAN = Path(__file__).resolve().parents[2] / "doc" / "main" / "images"
 TEMA_BAWAAN = "berwarna"
 
 
-def buat(tema: Tema = None) -> Diagram:
+def buat(tema: Tema | None = None) -> Diagram:
     """Susun diagramnya. Mengembalikan Diagram yang belum disimpan (bisa dipakai ulang dari skrip lain)."""
     d = Diagram(1260, 1450, tema)
 
@@ -34,8 +35,17 @@ def buat(tema: Tema = None) -> Diagram:
     )
 
     # ------------------------------------------------------------------ bingkai
-    d.bingkai("rekam", 395, 30, 835, 185, judul="Tahap perekaman data (offline, tidak tersambung ke Pi)",
-              judul_xy=(15, 10), ukuran_judul=24, gaya="abu")
+    d.bingkai(
+        "rekam",
+        395,
+        30,
+        835,
+        185,
+        judul="Tahap perekaman data (offline, tidak tersambung ke Pi)",
+        judul_xy=(15, 10),
+        ukuran_judul=24,
+        gaya="abu",
+    )
     d.bingkai("pi", 30, 270, 735, 714, judul="Raspberry Pi 5 (unit uji)", gaya="biru")
     d.bingkai("laptop", 885, 270, 345, 990, judul="Laptop (akses SSH)", judul_xy=(20, 952), gaya="hijau")
     d.bingkai("jalur", 30, 1040, 735, 380, judul="Jalur daya", judul_xy=(25, 12), gaya="abu")
@@ -46,27 +56,54 @@ def buat(tema: Tema = None) -> Diagram:
 
     # ---------------------------------------------------- Raspberry Pi 5 (unit uji)
     d.kotak("data", **g(KOL_PI_KANAN, B1), judul="Data uji tersimpan", sub="frame dimuat ke memori", gaya="biru")
-    d.kotak("infer", **g(KOL_PI_KANAN, B2), judul="Program inferensi", sub=["pipeline dua tahap atau", "model terintegrasi"], gaya="biru")
+    d.kotak(
+        "infer",
+        **g(KOL_PI_KANAN, B2),
+        judul="Program inferensi",
+        sub=["pipeline dua tahap atau", "model terintegrasi"],
+        gaya="biru",
+    )
     d.kotak("logwaktu", **g(KOL_PI_KANAN, B3), judul=["Log waktu per tahap", "dan keluaran deteksi"], gaya="biru")
     d.kotak("suhu", **g(KOL_PI_KIRI, B3), judul="Sensor suhu internal", sub="suhu CPU", gaya="biru")
-    d.kotak("pencatat", **g(KOL_PI_KIRI, B4), judul=["Pencatat daya", "dan suhu"], sub="proses terpisah dari inferensi",
-            ukuran_sub=23, gaya="biru")
+    d.kotak(
+        "pencatat",
+        **g(KOL_PI_KIRI, B4),
+        judul=["Pencatat daya", "dan suhu"],
+        sub="proses terpisah dari inferensi",
+        ukuran_sub=23,
+        gaya="biru",
+    )
 
     # ------------------------------------------------------------------- laptop
     d.kotak("anotasi", **g(KOL_LAPTOP, B1), judul="Anotasi data uji", sub="ekstraksi frame, Roboflow", gaya="hijau")
-    d.kotak("olah", **g(KOL_LAPTOP, B3, baris=2), judul=["Pengolahan data", "dan metrik"],
-            sub=["latensi, energi per", "inferensi, penggunaan", "sumber daya, mAP@0.5"], ukuran_sub=24, gaya="hijau")
-    d.kotak("tabel", **g(KOL_LAPTOP, B_INA), judul="Tabel metrik", sub=["perbandingan kedua", "pendekatan"], gaya="hijau")
+    d.kotak(
+        "olah",
+        **g(KOL_LAPTOP, B3, baris=2),
+        judul=["Pengolahan data", "dan metrik"],
+        sub=["latensi, energi per", "inferensi, penggunaan", "sumber daya, mAP@0.5"],
+        ukuran_sub=24,
+        gaya="hijau",
+    )
+    d.kotak(
+        "tabel", **g(KOL_LAPTOP, B_INA), judul="Tabel metrik", sub=["perbandingan kedua", "pendekatan"], gaya="hijau"
+    )
 
     # ---------------------------------------------------------------- jalur daya
-    d.kotak("ina", **dict(g(KOL_PI_KIRI, B_INA), x=130, w=535), judul="Sensor INA219",
-            sub=["tegangan, arus, dan daya", "dipasang seri pada jalur 5 V"], gaya="kuning")
+    d.kotak(
+        "ina",
+        **g(KOL_PI_KIRI, B_INA, x=130, w=535),
+        judul="Sensor INA219",
+        sub=["tegangan, arus, dan daya", "dipasang seri pada jalur 5 V"],
+        gaya="kuning",
+    )
     d.kotak("catu", **g(KOL_PI_KIRI, B_BAWAH), judul="Catu daya DC 5 V", gaya="kuning")
-    d.kotak("multimeter", **g(KOL_PI_KANAN, B_BAWAH), judul="Multimeter", sub="verifikasi INA219", gaya="abu", putus=True)
+    d.kotak(
+        "multimeter", **g(KOL_PI_KANAN, B_BAWAH), judul="Multimeter", sub="verifikasi INA219", gaya="abu", putus=True
+    )
 
     # -------------------------------------------------------------------- panah
-    PI_KIRI_C = 55 + 330 / 2      # sumbu vertikal kolom kiri Pi
-    PI_KANAN_C = 410 + 330 / 2    # sumbu vertikal kolom kanan Pi
+    PI_KIRI_C = 55 + 330 / 2  # sumbu vertikal kolom kiri Pi
+    PI_KANAN_C = 410 + 330 / 2  # sumbu vertikal kolom kanan Pi
 
     d.panah("kamera", "anotasi", gaya="putus", label="rekaman video", label_pos="kiri", label_t=0.453)
     d.panah("anotasi", "data", gaya="putus", label="frame uji")
@@ -87,15 +124,27 @@ def buat(tema: Tema = None) -> Diagram:
 
 
 if __name__ == "__main__":
-    ap = argparse.ArgumentParser(description="Gambar 3.1: diagram hubungan perangkat keras, perangkat lunak, dan skenario pengujian.")
-    ap.add_argument("-t", "--tema", default=TEMA_BAWAAN,
-                    help="nama tema (berwarna, cetak, ...) atau jalur berkas .toml (bawaan: %(default)s)")
-    ap.add_argument("--transparan", action="store_true",
-                    help="hilangkan latar (PNG transparan); menimpa pengaturan latar di tema")
-    ap.add_argument("-o", "--keluaran", type=Path,
-                    help=f"jalur berkas PNG keluaran (bawaan: {FOLDER_BAWAAN}/gambar-3-1-diagram-sistem[-<tema>][-transparan].png)")
-    ap.add_argument("--skala", type=int,
-                    help="pengali ukuran berkas terhadap koordinat logis (bawaan: dari tema, biasanya 2)")
+    ap = argparse.ArgumentParser(
+        description="Gambar 3.1: diagram hubungan perangkat keras, perangkat lunak, dan skenario pengujian."
+    )
+    ap.add_argument(
+        "-t",
+        "--tema",
+        default=TEMA_BAWAAN,
+        help="nama tema (berwarna, cetak, ...) atau jalur berkas .toml (bawaan: %(default)s)",
+    )
+    ap.add_argument(
+        "--transparan", action="store_true", help="hilangkan latar (PNG transparan); menimpa pengaturan latar di tema"
+    )
+    ap.add_argument(
+        "-o",
+        "--keluaran",
+        type=Path,
+        help=f"jalur berkas PNG keluaran (bawaan: {FOLDER_BAWAAN}/gambar-3-1-diagram-sistem[-<tema>][-transparan].png)",
+    )
+    ap.add_argument(
+        "--skala", type=int, help="pengali ukuran berkas terhadap koordinat logis (bawaan: dari tema, biasanya 2)"
+    )
     a = ap.parse_args()
 
     try:

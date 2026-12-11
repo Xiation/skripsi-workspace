@@ -6,6 +6,7 @@ Pemakaian:
 --anno    folder anotasi ExDark (berisi 12 subfolder kelas, tiap file "<citra>.txt")
 --daftar  Groundtruth/imageclasslist.txt dari repo resmi ExDark
 """
+
 import argparse
 import collections
 import os
@@ -20,7 +21,7 @@ def baca_meta(path):
     with open(path, encoding="utf-8") as f:
         next(f)
         for baris in f:
-            nama, kelas, cahaya, dalam_luar, bagian = baris.split()
+            nama, _kelas, _cahaya, dalam_luar, _bagian = baris.split()
             meta[nama.rsplit(".", 1)[0].lower()] = int(dalam_luar)
     return meta
 

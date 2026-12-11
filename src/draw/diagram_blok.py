@@ -45,45 +45,55 @@ dan latar di belakang keterangan panah ikut dihapus. Teks dan garis tetap gelap,
 
 Butuh Pillow dan Python 3.11 ke atas (tomllib). Font bawaan Liberation Sans (mirip Arial), dengan cadangan lain.
 """
+
 from __future__ import annotations
 
 import math
 import tomllib
+from collections.abc import Sequence
 from dataclasses import dataclass, field, fields, replace
-from functools import lru_cache
+from functools import cache
 from pathlib import Path
-from typing import Dict, List, Optional, Sequence, Tuple, Union
+from typing import TypedDict
 
 from PIL import Image, ImageDraw, ImageFont
 
-__all__ = ["Diagram", "Grid", "Tema", "GayaKotak", "GayaBingkai", "GayaPanah"]
+__all__ = ["Diagram", "GayaBingkai", "GayaKotak", "GayaPanah", "Grid", "Sel", "Tema"]
 
 # Daftar kandidat font, dicoba berurutan. Jalur font beda tiap mesin, jadi satu jalur tetap kurang tahan pindah komputer.
 FONT_REG = (
     "/usr/share/fonts/truetype/liberation/LiberationSans-Regular.ttf",  # Debian, Ubuntu
     "/usr/share/fonts/liberation/LiberationSans-Regular.ttf",  # Fedora
     "/usr/share/fonts/TTF/LiberationSans-Regular.ttf",  # Arch
-    "LiberationSans-Regular.ttf", "Arial.ttf", "arial.ttf", "/Library/Fonts/Arial.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf", "DejaVuSans.ttf",
+    "LiberationSans-Regular.ttf",
+    "Arial.ttf",
+    "arial.ttf",
+    "/Library/Fonts/Arial.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+    "DejaVuSans.ttf",
 )
 FONT_TEBAL = (
     "/usr/share/fonts/truetype/liberation/LiberationSans-Bold.ttf",
     "/usr/share/fonts/liberation/LiberationSans-Bold.ttf",
     "/usr/share/fonts/TTF/LiberationSans-Bold.ttf",
-    "LiberationSans-Bold.ttf", "Arial Bold.ttf", "arialbd.ttf", "/Library/Fonts/Arial Bold.ttf",
-    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf", "DejaVuSans-Bold.ttf",
+    "LiberationSans-Bold.ttf",
+    "Arial Bold.ttf",
+    "arialbd.ttf",
+    "/Library/Fonts/Arial Bold.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+    "DejaVuSans-Bold.ttf",
 )
 
 SS = 4  # pengali saat menggambar, supaya garis dan huruf halus setelah diperkecil
 
-Titik = Tuple[float, float]
-Rect = Tuple[float, float, float, float]  # x0, y0, x1, y1
+Titik = tuple[float, float]
+Rect = tuple[float, float, float, float]  # x0, y0, x1, y1
 
 
 # ----------------------------------------------------------------------------- tema
 @dataclass
 class GayaKotak:
-    isi: Optional[str] = "white"
+    isi: str | None = "white"
     garis: str = "#404040"
     tebal: float = 3
 
@@ -93,7 +103,7 @@ class GayaBingkai:
     garis: str = "#404040"
     tebal: float = 3
     putus: bool = False
-    warna_judul: Optional[str] = None  # None = sama dengan garis
+    warna_judul: str | None = None  # None = sama dengan garis
 
 
 @dataclass
@@ -103,7 +113,7 @@ class GayaPanah:
     tebal: float = 3
 
 
-def _kotak_bawaan() -> Dict[str, GayaKotak]:
+def _kotak_bawaan() -> dict[str, GayaKotak]:
     return {
         "putih": GayaKotak("white"),
         "biru": GayaKotak("#DDEBF7"),
@@ -113,7 +123,7 @@ def _kotak_bawaan() -> Dict[str, GayaKotak]:
     }
 
 
-def _bingkai_bawaan() -> Dict[str, GayaBingkai]:
+def _bingkai_bawaan() -> dict[str, GayaBingkai]:
     return {
         "hitam": GayaBingkai("#404040"),
         "biru": GayaBingkai("#2F5597", tebal=4),
@@ -122,7 +132,7 @@ def _bingkai_bawaan() -> Dict[str, GayaBingkai]:
     }
 
 
-def _panah_bawaan() -> Dict[str, GayaPanah]:
+def _panah_bawaan() -> dict[str, GayaPanah]:
     return {
         "data": GayaPanah("#404040"),
         "daya": GayaPanah("#C00000"),
@@ -130,33 +140,46 @@ def _panah_bawaan() -> Dict[str, GayaPanah]:
     }
 
 
-@lru_cache(maxsize=None)
-def _pilih_font(kandidat: Tuple[str, ...]) -> str:
+@cache
+def _pilih_font(kandidat: tuple[str, ...]) -> str:
     for k in kandidat:
         try:
             ImageFont.truetype(k, 12)
             return k
         except OSError:
             continue
-    raise OSError("tidak ada font yang bisa dibuka. Dicoba: " + ", ".join(kandidat)
-                  + ". Pasang Liberation Sans atau isi [font] di berkas tema dengan jalur font yang ada.")
+    raise OSError(
+        "tidak ada font yang bisa dibuka. Dicoba: "
+        + ", ".join(kandidat)
+        + ". Pasang Liberation Sans atau isi [font] di berkas tema dengan jalur font yang ada."
+    )
 
 
 _KUNCI_TOML = {
     "font": {"regular": "font_reg", "tebal": "font_tebal"},
-    "ukuran": {"judul": "ukuran_judul", "sub": "ukuran_sub", "label": "ukuran_label",
-               "judul_bingkai": "ukuran_judul_bingkai"},
+    "ukuran": {
+        "judul": "ukuran_judul",
+        "sub": "ukuran_sub",
+        "label": "ukuran_label",
+        "judul_bingkai": "ukuran_judul_bingkai",
+    },
     "warna": {"teks": "warna_teks", "label": "warna_label", "latar": "latar"},
-    "garis": {"radius_kotak": "radius_kotak", "radius_bingkai": "radius_bingkai", "kepala_panjang": "kepala_panjang",
-              "kepala_setengah": "kepala_setengah", "dash": "dash", "jeda": "jeda"},
+    "garis": {
+        "radius_kotak": "radius_kotak",
+        "radius_bingkai": "radius_bingkai",
+        "kepala_panjang": "kepala_panjang",
+        "kepala_setengah": "kepala_setengah",
+        "dash": "dash",
+        "jeda": "jeda",
+    },
     "keluaran": {"skala": "skala"},
 }
 
 
 @dataclass
 class Tema:
-    font_reg: Union[str, Sequence[str]] = FONT_REG      # satu jalur, atau daftar kandidat
-    font_tebal: Union[str, Sequence[str]] = FONT_TEBAL
+    font_reg: str | Sequence[str] = FONT_REG  # satu jalur, atau daftar kandidat
+    font_tebal: str | Sequence[str] = FONT_TEBAL
     ukuran_judul: float = 30
     ukuran_sub: float = 25
     ukuran_label: float = 24
@@ -166,14 +189,14 @@ class Tema:
     latar: str = "white"
     radius_kotak: float = 16
     radius_bingkai: float = 22
-    kepala_panjang: float = 24    # panjang kepala panah
-    kepala_setengah: float = 10   # setengah lebar kepala panah
-    dash: float = 14              # panjang goresan garis putus-putus
-    jeda: float = 9               # panjang celah garis putus-putus
-    skala: int = 2                # pengali ukuran berkas terhadap koordinat logis
-    kotak: Dict[str, GayaKotak] = field(default_factory=_kotak_bawaan)
-    bingkai: Dict[str, GayaBingkai] = field(default_factory=_bingkai_bawaan)
-    panah: Dict[str, GayaPanah] = field(default_factory=_panah_bawaan)
+    kepala_panjang: float = 24  # panjang kepala panah
+    kepala_setengah: float = 10  # setengah lebar kepala panah
+    dash: float = 14  # panjang goresan garis putus-putus
+    jeda: float = 9  # panjang celah garis putus-putus
+    skala: int = 2  # pengali ukuran berkas terhadap koordinat logis
+    kotak: dict[str, GayaKotak] = field(default_factory=_kotak_bawaan)
+    bingkai: dict[str, GayaBingkai] = field(default_factory=_bingkai_bawaan)
+    panah: dict[str, GayaPanah] = field(default_factory=_panah_bawaan)
 
     @property
     def transparan(self) -> bool:
@@ -191,19 +214,21 @@ class Tema:
         return _pilih_font((k,) if isinstance(k, str) else tuple(k))
 
     @classmethod
-    def muat(cls, nama_atau_jalur: Union[str, Path]) -> "Tema":
+    def muat(cls, nama_atau_jalur: str | Path) -> Tema:
         """Muat tema dari jalur berkas .toml, atau dari nama (mis. "cetak" = tema_cetak.toml di folder pustaka ini)."""
         p = Path(nama_atau_jalur)
         if not p.is_file():
             p = Path(__file__).resolve().parent / f"tema_{nama_atau_jalur}.toml"
         if not p.is_file():
             ada = sorted(f.stem[5:] for f in Path(__file__).resolve().parent.glob("tema_*.toml"))
-            raise FileNotFoundError(f"tema '{nama_atau_jalur}' tidak ditemukan: bukan berkas, dan tidak ada {p.name}. "
-                                    f"Tema yang tersedia: {', '.join(ada) or '(tidak ada)'}")
+            raise FileNotFoundError(
+                f"tema '{nama_atau_jalur}' tidak ditemukan: bukan berkas, dan tidak ada {p.name}. "
+                f"Tema yang tersedia: {', '.join(ada) or '(tidak ada)'}"
+            )
         return cls.dari_toml(p)
 
     @classmethod
-    def dari_toml(cls, jalur: Union[str, Path]) -> "Tema":
+    def dari_toml(cls, jalur: str | Path) -> Tema:
         """Muat tema dari berkas TOML. Pengaturan yang tidak ditulis memakai bawaan kode."""
         jalur = Path(jalur)
         with open(jalur, "rb") as f:
@@ -211,24 +236,32 @@ class Tema:
         t = cls()
         bagian_sah = set(_KUNCI_TOML) | {"kotak", "bingkai", "panah"}
         if set(data) - bagian_sah:
-            raise ValueError(f"{jalur.name}: bagian tidak dikenal: {', '.join(sorted(set(data) - bagian_sah))}. "
-                             f"Pilihan: {', '.join(sorted(bagian_sah))}")
+            raise ValueError(
+                f"{jalur.name}: bagian tidak dikenal: {', '.join(sorted(set(data) - bagian_sah))}. "
+                f"Pilihan: {', '.join(sorted(bagian_sah))}"
+            )
         for bagian, pemetaan in _KUNCI_TOML.items():
             for kunci, nilai in data.get(bagian, {}).items():
                 if kunci not in pemetaan:
-                    raise ValueError(f"{jalur.name}: [{bagian}] tidak punya kunci '{kunci}'. "
-                                     f"Pilihan: {', '.join(sorted(pemetaan))}")
+                    raise ValueError(
+                        f"{jalur.name}: [{bagian}] tidak punya kunci '{kunci}'. Pilihan: {', '.join(sorted(pemetaan))}"
+                    )
                 setattr(t, pemetaan[kunci], tuple(nilai) if isinstance(nilai, list) else nilai)
-        for bagian, kamus, kelas in (("kotak", t.kotak, GayaKotak), ("bingkai", t.bingkai, GayaBingkai),
-                                     ("panah", t.panah, GayaPanah)):
+        for bagian, kamus, kelas in (
+            ("kotak", t.kotak, GayaKotak),
+            ("bingkai", t.bingkai, GayaBingkai),
+            ("panah", t.panah, GayaPanah),
+        ):
             for nama, nilai in data.get(bagian, {}).items():
                 if not isinstance(nilai, dict):
                     raise ValueError(f"{jalur.name}: [{bagian}.{nama}] harus berupa tabel, bukan nilai tunggal")
                 sah = {f.name for f in fields(kelas)}
                 if set(nilai) - sah:
-                    raise ValueError(f"{jalur.name}: [{bagian}.{nama}] tidak punya kunci "
-                                     f"{', '.join(sorted(set(nilai) - sah))}. Pilihan: {', '.join(sorted(sah))}")
-                kamus[nama] = replace(kamus.get(nama, kelas()), **nilai)
+                    raise ValueError(
+                        f"{jalur.name}: [{bagian}.{nama}] tidak punya kunci "
+                        f"{', '.join(sorted(set(nilai) - sah))}. Pilihan: {', '.join(sorted(sah))}"
+                    )
+                kamus[nama] = replace(kamus.get(nama, kelas()), **nilai)  # pyright: ignore[reportArgumentType]
         return t
 
 
@@ -241,38 +274,38 @@ class _Kotak:
     w: float
     h: float
     gaya: str
-    baris: List[Tuple[str, float, bool]]  # (teks, ukuran, tebal)
+    baris: list[tuple[str, float, bool]]  # (teks, ukuran, tebal)
     putus: bool = False
 
 
 @dataclass
 class _Bingkai:
     id: str
-    x: Optional[float]
-    y: Optional[float]
-    w: Optional[float]
-    h: Optional[float]
-    sekitar: Optional[List[str]]
-    padding: Tuple[float, float, float, float]
+    x: float | None
+    y: float | None
+    w: float | None
+    h: float | None
+    sekitar: list[str] | None
+    padding: tuple[float, float, float, float]
     judul: str
-    judul_xy: Optional[Titik]
+    judul_xy: Titik | None
     judul_pos: str
-    ukuran_judul: Optional[float]
+    ukuran_judul: float | None
     gaya: str
 
 
 @dataclass
 class _Panah:
-    awal: Union[str, Titik]
-    akhir: Union[str, Titik]
+    awal: str | Titik
+    akhir: str | Titik
     gaya: str
-    x: Optional[float]
-    y: Optional[float]
-    label: Optional[str]
-    label_pos: Optional[str]
+    x: float | None
+    y: float | None
+    label: str | None
+    label_pos: str | None
     label_t: float
-    label_jarak: Optional[float]
-    label_xy: Optional[Titik]
+    label_jarak: float | None
+    label_xy: Titik | None
     dua_arah: bool
     tanpa_kepala: bool
     miring: bool
@@ -284,37 +317,65 @@ class _Panah:
 class _Legenda:
     x: float
     y: float
-    item: List[Tuple[str, str]]
+    item: list[tuple[str, str]]
     jarak: float
     panjang: float
     ukuran: float
+
+
+class Sel(TypedDict):
+    """Posisi dan ukuran satu kotak, hasil Grid. Dipakai sebagai d.kotak("a", **g(1, 2), ...)."""
+
+    x: float
+    y: float
+    w: float
+    h: float
 
 
 class Grid:
     """Koordinat kotak dari kolom dan baris.
 
     kolom: daftar (x, lebar). baris: daftar (y, tinggi).
-    g(k, b) mengembalikan dict(x, y, w, h) untuk sel kolom k, baris b (mulai 0), siap dipakai: d.kotak("a", **g(1, 2), ...).
+    g(k, b) mengembalikan Sel(x, y, w, h) untuk sel kolom k, baris b (mulai 0), siap dipakai: d.kotak("a", **g(1, 2), ...).
+    Nilai x, y, w, h bisa ditimpa per kotak: g(0, 3, x=130, w=535).
     Satu kotak bisa melintasi beberapa sel: g(2, 2, baris=2) = tinggi dua baris (termasuk jeda di antaranya).
     """
 
-    def __init__(self, kolom: Sequence[Tuple[float, float]], baris: Sequence[Tuple[float, float]]):
+    def __init__(self, kolom: Sequence[tuple[float, float]], baris: Sequence[tuple[float, float]]):
         self.kolom = list(kolom)
         self.baris = list(baris)
 
-    def __call__(self, k: int, b: int, kolom: int = 1, baris: int = 1) -> Dict[str, float]:
-        if not (0 <= k and k + kolom <= len(self.kolom) and 0 <= b and b + baris <= len(self.baris)):
-            raise IndexError(f"sel ({k}, {b}) dengan lebar {kolom} kolom dan tinggi {baris} baris di luar grid "
-                             f"({len(self.kolom)} kolom, {len(self.baris)} baris)")
+    def __call__(
+        self,
+        k: int,
+        b: int,
+        kolom: int = 1,
+        baris: int = 1,
+        *,
+        x: float | None = None,
+        y: float | None = None,
+        w: float | None = None,
+        h: float | None = None,
+    ) -> Sel:
+        if not (k >= 0 and k + kolom <= len(self.kolom) and b >= 0 and b + baris <= len(self.baris)):
+            raise IndexError(
+                f"sel ({k}, {b}) dengan lebar {kolom} kolom dan tinggi {baris} baris di luar grid "
+                f"({len(self.kolom)} kolom, {len(self.baris)} baris)"
+            )
         x0, _ = self.kolom[k]
         xk, wk = self.kolom[k + kolom - 1]
         y0, _ = self.baris[b]
         yb, hb = self.baris[b + baris - 1]
-        return {"x": x0, "y": y0, "w": xk + wk - x0, "h": yb + hb - y0}
+        return Sel(
+            x=x0 if x is None else x,
+            y=y0 if y is None else y,
+            w=xk + wk - x0 if w is None else w,
+            h=yb + hb - y0 if h is None else h,
+        )
 
 
 # ------------------------------------------------------------------------- pena
-@lru_cache(maxsize=None)
+@cache
 def _font(path: str, px: int) -> ImageFont.FreeTypeFont:
     return ImageFont.truetype(path, px)
 
@@ -331,7 +392,7 @@ class _Pena:
 
     @staticmethod
     def P(v: float) -> int:
-        return int(round(v * SS))
+        return round(v * SS)
 
     def font(self, ukuran: float, tebal: bool = False) -> ImageFont.FreeTypeFont:
         return _font(self.tema.jalur_font(tebal), self.P(ukuran))
@@ -345,16 +406,25 @@ class _Pena:
         pos = 0.0
         while pos < panjang:
             akhir = min(pos + dash, panjang)
-            self.d.line([self.P(x1 + ux * pos), self.P(y1 + uy * pos), self.P(x1 + ux * akhir), self.P(y1 + uy * akhir)],
-                        fill=warna, width=self.P(lebar))
+            self.d.line(
+                [self.P(x1 + ux * pos), self.P(y1 + uy * pos), self.P(x1 + ux * akhir), self.P(y1 + uy * akhir)],
+                fill=warna,
+                width=self.P(lebar),
+            )
             pos += dash + jeda
 
     def kepala(self, x, y, ux, uy, warna):
         panjang, setengah = self.tema.kepala_panjang, self.tema.kepala_setengah
         bx, by = x - ux * panjang, y - uy * panjang
         px, py = -uy, ux
-        self.d.polygon([(self.P(x), self.P(y)), (self.P(bx + px * setengah), self.P(by + py * setengah)),
-                        (self.P(bx - px * setengah), self.P(by - py * setengah))], fill=warna)
+        self.d.polygon(
+            [
+                (self.P(x), self.P(y)),
+                (self.P(bx + px * setengah), self.P(by + py * setengah)),
+                (self.P(bx - px * setengah), self.P(by - py * setengah)),
+            ],
+            fill=warna,
+        )
 
     def panah(self, x1, y1, x2, y2, gaya: GayaPanah, kepala_akhir=True, kepala_awal=False):
         panjang = math.hypot(x2 - x1, y2 - y1)
@@ -380,25 +450,36 @@ class _Pena:
         lebar, tinggi = (kanan - kiri) / SS, (bawah - atas) / SS
         x0 = {"tengah": cx - lebar / 2, "kiri": cx, "kanan": cx - lebar}[rata]
         y0 = cy - tinggi / 2
-        self.d.rectangle([self.P(x0 - 5), self.P(y0 - 4), self.P(x0 + lebar + 5), self.P(y0 + tinggi + 4)],
-                         fill=self.tema.warna_latar)  # bila transparan, latar label dihapus (bukan dicat putih)
+        self.d.rectangle(
+            [self.P(x0 - 5), self.P(y0 - 4), self.P(x0 + lebar + 5), self.P(y0 + tinggi + 4)],
+            fill=self.tema.warna_latar,
+        )  # bila transparan, latar label dihapus (bukan dicat putih)
         self.d.text((self.P(x0) - kiri, self.P(y0) - atas), teks, font=f, fill=self.tema.warna_label)
 
     def teks_tengah(self, cx, cy, baris):
         tinggi = [u * 1.2 for _, u, _ in baris]
         y = cy - sum(tinggi) / 2
-        for (teks, ukuran, tebal), th in zip(baris, tinggi):
+        for (teks, ukuran, tebal), th in zip(baris, tinggi, strict=True):
             f = self.font(ukuran, tebal)
             kiri, atas, kanan, bawah = self.d.textbbox((0, 0), teks, font=f)
             lebar = (kanan - kiri) / SS
-            self.d.text((self.P(cx - lebar / 2) - kiri, self.P(y + th / 2) - (atas + bawah) // 2), teks, font=f,
-                        fill=self.tema.warna_teks)
+            self.d.text(
+                (self.P(cx - lebar / 2) - kiri, self.P(y + th / 2) - (atas + bawah) // 2),
+                teks,
+                font=f,
+                fill=self.tema.warna_teks,
+            )
             y += th
 
     def kotak(self, x, y, w, h, gaya: GayaKotak, putus: bool):
         r = self.tema.radius_kotak
-        self.d.rounded_rectangle([self.P(x), self.P(y), self.P(x + w), self.P(y + h)], radius=self.P(r), fill=gaya.isi,
-                                 outline=None if putus else gaya.garis, width=self.P(gaya.tebal))
+        self.d.rounded_rectangle(
+            [self.P(x), self.P(y), self.P(x + w), self.P(y + h)],
+            radius=self.P(r),
+            fill=gaya.isi,
+            outline=None if putus else gaya.garis,
+            width=self.P(gaya.tebal),
+        )
         if putus:
             self.tepi_putus(x, y, w, h, gaya.garis, gaya.tebal, r)
 
@@ -408,48 +489,74 @@ class _Pena:
         self.garis_putus(x + r, y + h, x + w - r, y + h, warna, lebar)
         self.garis_putus(x, y + r, x, y + h - r, warna, lebar)
         self.garis_putus(x + w, y + r, x + w, y + h - r, warna, lebar)
-        for cx, cy, a0 in ((x + r, y + r, 180), (x + w - r, y + r, 270), (x + w - r, y + h - r, 0), (x + r, y + h - r, 90)):
-            self.d.arc([self.P(cx - r), self.P(cy - r), self.P(cx + r), self.P(cy + r)], a0, a0 + 90, fill=warna,
-                       width=self.P(lebar))
+        for cx, cy, a0 in (
+            (x + r, y + r, 180),
+            (x + w - r, y + r, 270),
+            (x + w - r, y + h - r, 0),
+            (x + r, y + h - r, 90),
+        ):
+            self.d.arc(
+                [self.P(cx - r), self.P(cy - r), self.P(cx + r), self.P(cy + r)],
+                a0,
+                a0 + 90,
+                fill=warna,
+                width=self.P(lebar),
+            )
 
     def bingkai(self, x, y, w, h, gaya: GayaBingkai):
         r = self.tema.radius_bingkai
         if gaya.putus:
             self.tepi_putus(x, y, w, h, gaya.garis, gaya.tebal, r)
         else:
-            self.d.rounded_rectangle([self.P(x), self.P(y), self.P(x + w), self.P(y + h)], radius=self.P(r),
-                                     outline=gaya.garis, width=self.P(gaya.tebal))
+            self.d.rounded_rectangle(
+                [self.P(x), self.P(y), self.P(x + w), self.P(y + h)],
+                radius=self.P(r),
+                outline=gaya.garis,
+                width=self.P(gaya.tebal),
+            )
 
 
 # ----------------------------------------------------------------------- diagram
 class Diagram:
-    def __init__(self, lebar: float, tinggi: float, tema: Optional[Tema] = None, latar: Optional[str] = None):
+    def __init__(self, lebar: float, tinggi: float, tema: Tema | None = None, latar: str | None = None):
         self.lebar, self.tinggi = lebar, tinggi
         self.tema = tema or Tema()
         if latar:  # salinan, supaya objek Tema milik pemanggil tidak berubah
             self.tema = replace(self.tema, latar=latar)
-        self.peringatan: List[str] = []
-        self._kotak: Dict[str, _Kotak] = {}
-        self._bingkai: Dict[str, _Bingkai] = {}
-        self._panah: List[_Panah] = []
-        self._legenda: List[_Legenda] = []
+        self.peringatan: list[str] = []
+        self._kotak: dict[str, _Kotak] = {}
+        self._bingkai: dict[str, _Bingkai] = {}
+        self._panah: list[_Panah] = []
+        self._legenda: list[_Legenda] = []
 
     # --- gaya tambahan
-    def gaya_kotak(self, nama: str, isi: Optional[str] = "white", garis: str = "#404040", tebal: float = 3) -> None:
+    def gaya_kotak(self, nama: str, isi: str | None = "white", garis: str = "#404040", tebal: float = 3) -> None:
         self.tema.kotak[nama] = GayaKotak(isi, garis, tebal)
 
-    def gaya_bingkai(self, nama: str, garis: str = "#404040", tebal: float = 3, putus: bool = False,
-                     warna_judul: Optional[str] = None) -> None:
+    def gaya_bingkai(
+        self, nama: str, garis: str = "#404040", tebal: float = 3, putus: bool = False, warna_judul: str | None = None
+    ) -> None:
         self.tema.bingkai[nama] = GayaBingkai(garis, tebal, putus, warna_judul)
 
     def gaya_panah(self, nama: str, warna: str = "#404040", putus: bool = False, tebal: float = 3) -> None:
         self.tema.panah[nama] = GayaPanah(warna, putus, tebal)
 
     # --- elemen
-    def kotak(self, id: str, x: float, y: float, w: float, h: float, judul: Union[str, Sequence[str]] = "",
-              sub: Union[str, Sequence[str]] = (), gaya: str = "putih", ukuran_judul: Optional[float] = None,
-              ukuran_sub: Optional[float] = None, baris: Optional[Sequence[Tuple[str, float, bool]]] = None,
-              putus: bool = False) -> _Kotak:
+    def kotak(
+        self,
+        id: str,
+        x: float,
+        y: float,
+        w: float,
+        h: float,
+        judul: str | Sequence[str] = "",
+        sub: str | Sequence[str] = (),
+        gaya: str = "putih",
+        ukuran_judul: float | None = None,
+        ukuran_sub: float | None = None,
+        baris: Sequence[tuple[str, float, bool]] | None = None,
+        putus: bool = False,
+    ) -> _Kotak:
         """Kotak dengan teks di tengah.
 
         judul: teks tebal (satu baris, atau daftar baris). sub: teks biasa di bawahnya (satu baris atau daftar).
@@ -466,11 +573,22 @@ class Diagram:
         self._kotak[id] = k
         return k
 
-    def bingkai(self, id: str, x: Optional[float] = None, y: Optional[float] = None, w: Optional[float] = None,
-                h: Optional[float] = None, *, sekitar: Optional[Sequence[str]] = None,
-                padding: Union[float, Tuple[float, float, float, float]] = 30, judul: str = "",
-                judul_pos: str = "kiri-atas", judul_xy: Optional[Titik] = None, ukuran_judul: Optional[float] = None,
-                gaya: str = "hitam") -> _Bingkai:
+    def bingkai(
+        self,
+        id: str,
+        x: float | None = None,
+        y: float | None = None,
+        w: float | None = None,
+        h: float | None = None,
+        *,
+        sekitar: Sequence[str] | None = None,
+        padding: float | tuple[float, float, float, float] = 30,
+        judul: str = "",
+        judul_pos: str = "kiri-atas",
+        judul_xy: Titik | None = None,
+        ukuran_judul: float | None = None,
+        gaya: str = "hitam",
+    ) -> _Bingkai:
         """Bingkai berjudul. Beri x, y, w, h, atau sekitar=[id, ...] untuk membungkus kotak lain (+ padding).
 
         padding: angka, atau (kiri, atas, kanan, bawah). Beri ruang atas lebih besar bila ada judul.
@@ -484,15 +602,35 @@ class Diagram:
             raise ValueError(f"bingkai '{id}': pilih salah satu, x/y/w/h atau sekitar")
         if judul_pos not in ("kiri-atas", "kiri-bawah"):
             raise ValueError("judul_pos harus 'kiri-atas' atau 'kiri-bawah'")
-        pad = (padding,) * 4 if isinstance(padding, (int, float)) else tuple(padding)
-        b = _Bingkai(id, x, y, w, h, list(sekitar) if sekitar else None, pad, judul, judul_xy, judul_pos, ukuran_judul, gaya)
+        if isinstance(padding, int | float):
+            pad = (padding, padding, padding, padding)
+        else:
+            kiri, atas, kanan, bawah = padding
+            pad = (kiri, atas, kanan, bawah)
+        b = _Bingkai(
+            id, x, y, w, h, list(sekitar) if sekitar else None, pad, judul, judul_xy, judul_pos, ukuran_judul, gaya
+        )
         self._bingkai[id] = b
         return b
 
-    def panah(self, awal: str, akhir: str, *, gaya: str = "data", x: Optional[float] = None,
-              y: Optional[float] = None, label: Optional[str] = None, label_pos: Optional[str] = None,
-              label_t: float = 0.5, label_jarak: Optional[float] = None, label_xy: Optional[Titik] = None,
-              dua_arah: bool = False, tanpa_kepala: bool = False, jarak_awal: float = 0, jarak_akhir: float = 0) -> None:
+    def panah(
+        self,
+        awal: str,
+        akhir: str,
+        *,
+        gaya: str = "data",
+        x: float | None = None,
+        y: float | None = None,
+        label: str | None = None,
+        label_pos: str | None = None,
+        label_t: float = 0.5,
+        label_jarak: float | None = None,
+        label_xy: Titik | None = None,
+        dua_arah: bool = False,
+        tanpa_kepala: bool = False,
+        jarak_awal: float = 0,
+        jarak_akhir: float = 0,
+    ) -> None:
         """Panah lurus dari kotak/bingkai `awal` ke `akhir`.
 
         x=...: paksa panah vertikal di x itu. y=...: paksa horizontal di y itu. Tanpa keduanya, posisinya di tengah
@@ -501,20 +639,72 @@ class Diagram:
         jarak_awal/jarak_akhir: sisakan celah dari tepi kotak.
         """
         self._cek_gaya(self.tema.panah, gaya, "panah")
-        self._panah.append(_Panah(awal, akhir, gaya, x, y, label, label_pos, label_t, label_jarak, label_xy, dua_arah,
-                                  tanpa_kepala, False, jarak_awal, jarak_akhir))
+        self._panah.append(
+            _Panah(
+                awal,
+                akhir,
+                gaya,
+                x,
+                y,
+                label,
+                label_pos,
+                label_t,
+                label_jarak,
+                label_xy,
+                dua_arah,
+                tanpa_kepala,
+                False,
+                jarak_awal,
+                jarak_akhir,
+            )
+        )
 
-    def garis_panah(self, awal: Titik, akhir: Titik, *, gaya: str = "data", miring: bool = False,
-                    label: Optional[str] = None, label_pos: Optional[str] = None, label_t: float = 0.5,
-                    label_jarak: Optional[float] = None, label_xy: Optional[Titik] = None, dua_arah: bool = False,
-                    tanpa_kepala: bool = False) -> None:
+    def garis_panah(
+        self,
+        awal: Titik,
+        akhir: Titik,
+        *,
+        gaya: str = "data",
+        miring: bool = False,
+        label: str | None = None,
+        label_pos: str | None = None,
+        label_t: float = 0.5,
+        label_jarak: float | None = None,
+        label_xy: Titik | None = None,
+        dua_arah: bool = False,
+        tanpa_kepala: bool = False,
+    ) -> None:
         """Panah bebas antara dua titik. Galat jika miring, kecuali miring=True."""
         self._cek_gaya(self.tema.panah, gaya, "panah")
-        self._panah.append(_Panah(tuple(awal), tuple(akhir), gaya, None, None, label, label_pos, label_t, label_jarak,
-                                  label_xy, dua_arah, tanpa_kepala, miring, 0, 0))
+        self._panah.append(
+            _Panah(
+                (awal[0], awal[1]),
+                (akhir[0], akhir[1]),
+                gaya,
+                None,
+                None,
+                label,
+                label_pos,
+                label_t,
+                label_jarak,
+                label_xy,
+                dua_arah,
+                tanpa_kepala,
+                miring,
+                0,
+                0,
+            )
+        )
 
-    def legenda(self, x: float, y: float, item: Sequence[Tuple[str, str]], jarak: float = 48, panjang: float = 70,
-                ukuran: float = 24) -> None:
+    def legenda(
+        self,
+        x: float,
+        y: float,
+        item: Sequence[tuple[str, str]],
+        jarak: float = 48,
+        panjang: float = 70,
+        ukuran: float = 24,
+    ) -> None:
         """Keterangan jenis garis. item: [("aliran data", "data"), ("jalur daya", "daya"), ...] (teks, nama gaya panah)."""
         for _, g in item:
             self._cek_gaya(self.tema.panah, g, "panah")
@@ -534,7 +724,7 @@ class Diagram:
         raise ValueError("sisi harus 'atas', 'bawah', 'kiri', atau 'kanan'")
 
     # --- keluaran
-    def render(self, skala: Optional[int] = None) -> Image.Image:
+    def render(self, skala: int | None = None) -> Image.Image:
         skala = skala or self.tema.skala
         self.peringatan = []
         mode = "RGBA" if self.tema.transparan else "RGB"
@@ -547,9 +737,12 @@ class Diagram:
             pena.bingkai(x0, y0, x1 - x0, y1 - y0, gaya)
             if b.judul:
                 dx, dy = b.judul_xy if b.judul_xy else ((25, 13) if b.judul_pos == "kiri-atas" else (25, y1 - y0 - 38))
-                pena.d.text((pena.P(x0 + dx), pena.P(y0 + dy)), b.judul,
-                            font=pena.font(b.ukuran_judul or self.tema.ukuran_judul_bingkai, True),
-                            fill=gaya.warna_judul or gaya.garis)
+                pena.d.text(
+                    (pena.P(x0 + dx), pena.P(y0 + dy)),
+                    b.judul,
+                    font=pena.font(b.ukuran_judul or self.tema.ukuran_judul_bingkai, True),
+                    fill=gaya.warna_judul or gaya.garis,
+                )
 
         for k in self._kotak.values():
             pena.kotak(k.x, k.y, k.w, k.h, self.tema.kotak[k.gaya], k.putus)
@@ -571,14 +764,18 @@ class Diagram:
             for i, (teks, g) in enumerate(lg.item):
                 yy = lg.y + i * lg.jarak
                 pena.panah(lg.x, yy, lg.x + lg.panjang, yy, self.tema.panah[g])
-                pena.d.text((pena.P(lg.x + lg.panjang + 15), pena.P(yy) - pena.P(14)), teks, font=pena.font(lg.ukuran),
-                            fill=self.tema.warna_label)
+                pena.d.text(
+                    (pena.P(lg.x + lg.panjang + 15), pena.P(yy) - pena.P(14)),
+                    teks,
+                    font=pena.font(lg.ukuran),
+                    fill=self.tema.warna_label,
+                )
 
         if skala != SS:
-            img = img.resize((int(self.lebar * skala), int(self.tinggi * skala)), Image.LANCZOS)
+            img = img.resize((int(self.lebar * skala), int(self.tinggi * skala)), Image.Resampling.LANCZOS)
         return img
 
-    def simpan(self, jalur: str, skala: Optional[int] = None) -> str:
+    def simpan(self, jalur: str, skala: int | None = None) -> str:
         img = self.render(skala)
         img.save(jalur, optimize=True)
         for p in self.peringatan:
@@ -596,7 +793,7 @@ class Diagram:
         if nama not in kamus:
             raise KeyError(f"gaya {jenis} '{nama}' tidak ada. Pilihan: {', '.join(sorted(kamus))}")
 
-    def _rect(self, id: str, _tumpukan: Tuple[str, ...] = ()) -> Rect:
+    def _rect(self, id: str, _tumpukan: tuple[str, ...] = ()) -> Rect:
         if id in self._kotak:
             k = self._kotak[id]
             return (k.x, k.y, k.x + k.w, k.y + k.h)
@@ -606,11 +803,16 @@ class Diagram:
             raise ValueError(f"bingkai '{id}' membungkus dirinya sendiri")
         b = self._bingkai[id]
         if b.sekitar is None:
+            assert b.x is not None and b.y is not None and b.w is not None and b.h is not None
             return (b.x, b.y, b.x + b.w, b.y + b.h)
-        r = [self._rect(i, _tumpukan + (id,)) for i in b.sekitar]
+        r = [self._rect(i, (*_tumpukan, id)) for i in b.sekitar]
         kiri, atas, kanan, bawah = b.padding
-        return (min(a[0] for a in r) - kiri, min(a[1] for a in r) - atas,
-                max(a[2] for a in r) + kanan, max(a[3] for a in r) + bawah)
+        return (
+            min(a[0] for a in r) - kiri,
+            min(a[1] for a in r) - atas,
+            max(a[2] for a in r) + kanan,
+            max(a[3] for a in r) + bawah,
+        )
 
     def _muat(self, id: str, baris, lebar_maks: float):
         """Kecilkan huruf tiap baris sampai muat dalam lebar kotak."""
@@ -628,17 +830,17 @@ class Diagram:
             hasil.append((teks, ukuran, tebal))
         return hasil
 
-    def _selesaikan(self, p: _Panah) -> Tuple[float, float, float, float]:
-        if isinstance(p.awal, tuple) != isinstance(p.akhir, tuple):
-            raise ValueError("panah: awal dan akhir harus sama-sama id atau sama-sama titik")
-        if isinstance(p.awal, tuple):
+    def _selesaikan(self, p: _Panah) -> tuple[float, float, float, float]:
+        if isinstance(p.awal, str) and isinstance(p.akhir, str):
+            x1, y1, x2, y2 = self._lurus(p.awal, p.akhir, p.x, p.y)
+            ujung: tuple[str, ...] = (p.awal, p.akhir)
+        elif isinstance(p.awal, tuple) and isinstance(p.akhir, tuple):
             (x1, y1), (x2, y2) = p.awal, p.akhir
             if not p.miring and abs(x1 - x2) > 1e-6 and abs(y1 - y2) > 1e-6:
                 raise ValueError(f"panah dari {p.awal} ke {p.akhir} miring. Samakan x atau y, atau pakai miring=True")
-            ujung: Tuple[str, ...] = ()
+            ujung = ()
         else:
-            x1, y1, x2, y2 = self._lurus(p)
-            ujung = (p.awal, p.akhir)
+            raise ValueError("panah: awal dan akhir harus sama-sama id atau sama-sama titik")
         panjang = math.hypot(x2 - x1, y2 - y1)
         if panjang == 0:
             raise ValueError(f"panah {p.awal} -> {p.akhir} panjangnya nol")
@@ -648,37 +850,45 @@ class Diagram:
         self._cek_tabrakan(p, x1, y1, x2, y2, ujung)
         return x1, y1, x2, y2
 
-    def _lurus(self, p: _Panah) -> Tuple[float, float, float, float]:
-        a, b = self._rect(p.awal), self._rect(p.akhir)
-        nama = f"'{p.awal}' -> '{p.akhir}'"
-        if p.x is not None and p.y is not None:
+    def _lurus(
+        self, awal: str, akhir: str, x_paksa: float | None, y_paksa: float | None
+    ) -> tuple[float, float, float, float]:
+        a, b = self._rect(awal), self._rect(akhir)
+        nama = f"'{awal}' -> '{akhir}'"
+        if x_paksa is not None and y_paksa is not None:
             raise ValueError(f"panah {nama}: beri x (vertikal) atau y (horizontal), jangan keduanya")
         irisan_x = (max(a[0], b[0]), min(a[2], b[2]))
         irisan_y = (max(a[1], b[1]), min(a[3], b[3]))
-        if p.x is not None or (p.y is None and irisan_x[1] > irisan_x[0]):
-            x = p.x if p.x is not None else (irisan_x[0] + irisan_x[1]) / 2
-            for r, id in ((a, p.awal), (b, p.akhir)):
+        if x_paksa is not None or (y_paksa is None and irisan_x[1] > irisan_x[0]):
+            x = x_paksa if x_paksa is not None else (irisan_x[0] + irisan_x[1]) / 2
+            for r, id in ((a, awal), (b, akhir)):
                 if not (r[0] - 1e-6 <= x <= r[2] + 1e-6):
                     raise ValueError(f"panah {nama}: x={x:g} di luar '{id}' (lebarnya {r[0]:g} sampai {r[2]:g})")
             if a[3] <= b[1]:
                 return x, a[3], x, b[1]
             if b[3] <= a[1]:
                 return x, a[1], x, b[3]
-            raise ValueError(f"panah {nama}: kedua kotak bertumpang tindih secara vertikal, tidak ada ruang untuk panah vertikal")
-        if p.y is not None or irisan_y[1] > irisan_y[0]:
-            y = p.y if p.y is not None else (irisan_y[0] + irisan_y[1]) / 2
-            for r, id in ((a, p.awal), (b, p.akhir)):
+            raise ValueError(
+                f"panah {nama}: kedua kotak bertumpang tindih secara vertikal, tidak ada ruang untuk panah vertikal"
+            )
+        if y_paksa is not None or irisan_y[1] > irisan_y[0]:
+            y = y_paksa if y_paksa is not None else (irisan_y[0] + irisan_y[1]) / 2
+            for r, id in ((a, awal), (b, akhir)):
                 if not (r[1] - 1e-6 <= y <= r[3] + 1e-6):
                     raise ValueError(f"panah {nama}: y={y:g} di luar '{id}' (tingginya {r[1]:g} sampai {r[3]:g})")
             if a[2] <= b[0]:
                 return a[2], y, b[0], y
             if b[2] <= a[0]:
                 return a[0], y, b[2], y
-            raise ValueError(f"panah {nama}: kedua kotak bertumpang tindih secara horizontal, tidak ada ruang untuk panah horizontal")
-        raise ValueError(f"panah {nama} tidak bisa lurus: kotaknya tidak sejajar. Geser salah satu kotak sampai tepinya "
-                         f"berhimpit secara horizontal atau vertikal, atau pakai garis_panah() dengan titik sendiri")
+            raise ValueError(
+                f"panah {nama}: kedua kotak bertumpang tindih secara horizontal, tidak ada ruang untuk panah horizontal"
+            )
+        raise ValueError(
+            f"panah {nama} tidak bisa lurus: kotaknya tidak sejajar. Geser salah satu kotak sampai tepinya "
+            f"berhimpit secara horizontal atau vertikal, atau pakai garis_panah() dengan titik sendiri"
+        )
 
-    def _cek_tabrakan(self, p: _Panah, x1, y1, x2, y2, ujung: Tuple[str, ...]) -> None:
+    def _cek_tabrakan(self, p: _Panah, x1, y1, x2, y2, ujung: tuple[str, ...]) -> None:
         for k in self._kotak.values():
             if k.id in ujung:
                 continue
@@ -692,7 +902,7 @@ class Diagram:
                 self.peringatan.append(f"panah {nama} menembus kotak '{k.id}'")
 
     @staticmethod
-    def _posisi_label(p: _Panah, x1, y1, x2, y2) -> Tuple[float, float, str]:
+    def _posisi_label(p: _Panah, x1, y1, x2, y2) -> tuple[float, float, str]:
         if p.label_xy is not None:
             return p.label_xy[0], p.label_xy[1], "tengah"
         vertikal = abs(x1 - x2) < 1e-6
@@ -710,5 +920,5 @@ class Diagram:
         raise ValueError("label_pos harus 'atas', 'bawah', 'kiri', atau 'kanan'")
 
 
-def _daftar(v: Union[str, Sequence[str]]) -> List[str]:
+def _daftar(v: str | Sequence[str]) -> list[str]:
     return [v] if isinstance(v, str) else list(v)

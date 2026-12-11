@@ -1,27 +1,29 @@
 import multiprocessing
-import subprocess
 import re
-import time
 import signal
+import subprocess
 import sys
+import time
 
 # Target beban CPU per core (0.30 = 30%)
 TARGET_LOAD = 0.30
 # Siklus PWM beban dalam detik (100 ms)
-PERIOD = 0.1  
+PERIOD = 0.1
+
 
 def cpu_worker(stop_event):
     """Membebani 1 core CPU sebesar TARGET_LOAD menggunakan siklus busy/sleep."""
     busy_time = PERIOD * TARGET_LOAD
     idle_time = PERIOD * (1.0 - TARGET_LOAD)
-    
+
     while not stop_event.is_set():
         start = time.perf_counter()
         # Fase sibuk (komputasi matematika)
         while (time.perf_counter() - start) < busy_time:
-            _ = 12345.6789 ** 0.5
+            _ = 12345.6789**0.5
         # Fase istirahat
         time.sleep(idle_time)
+
 
 def read_pi5_metrics():
     """Membaca total daya internal (W), tegangan input, dan suhu SoC."""
@@ -46,6 +48,7 @@ def read_pi5_metrics():
 
     return total_watt, ext5v, temp
 
+
 if __name__ == "__main__":
     num_cores = multiprocessing.cpu_count()  # 4 core pada Pi 5
     stop_event = multiprocessing.Event()
@@ -60,7 +63,7 @@ if __name__ == "__main__":
 
     signal.signal(signal.SIGINT, cleanup)
 
-    print(f"Memulai stress test ~{int(TARGET_LOAD*100)}% pada {num_cores} core CPU...")
+    print(f"Memulai stress test ~{int(TARGET_LOAD * 100)}% pada {num_cores} core CPU...")
     print("Tekan Ctrl+C untuk berhenti.\n")
 
     for _ in range(num_cores):

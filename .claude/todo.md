@@ -2,6 +2,12 @@
 
 Diperbarui 8 Desember 2026 (malam). File kerja ada di `doc/main/`.
 
+## Lingkungan pengembangan (11 Desember 2026)
+
+- [x] uv, ruff, dan pyright siap (`pyproject.toml`, `ruff.toml`, `uv.lock`, `.python-version` 3.12). Grup: `dev` (bawaan), `train` (laptop), `pi`, `analysis`; `train` dan `pi` sengaja tidak boleh dipasang bersamaan (konflik OpenCV). Perintah: `uv sync`, `uv run ruff check`, `uv run pyright`, `uv run pytest`.
+- [x] Kode yang ada dirapikan: ruff dan pyright bersih, 9 tes lulus, Gambar 3.1 (empat varian) identik piksel demi piksel.
+- [ ] Kerangka CA-Zero-DCE++ di `src/lowlight/` (ditulis sendiri dari deskripsi paper dan Li et al., 2022).
+
 ## Ditunda sampai setelah ujian proposal (diputuskan 8 Desember 2026)
 
 Abyan membawa naskah ke ujian apa adanya, lalu meninjau butir berikut setelahnya:
@@ -78,7 +84,8 @@ Rumusan 1.2, tambahan paragraf akhir 1.1, dan tujuan 1.4 sudah direvisi. Keputus
 - [ ] Tanpa acuan YOLO11n polos: analisis GFLOPs vs latensi bertumpu pada urutan dua model dan latensi per tahap.
 
 **Kelayakan**
-- [ ] Cek apakah kode CA-Zero-DCE++ (Megalingam et al., 2026) dirilis. Jika tidak, harus diimplementasikan sendiri (risiko jadwal). Kode TinyDark-YOLO sudah tersedia di `../LLE OBJECT DETECTION/Source Code Model/`.
+- [x] Cek kode CA-Zero-DCE++ (Megalingam et al., 2026), 11 Desember 2026: **tidak ditemukan**. Paper hanya menulis "Data will be made available on request" (tanpa pernyataan kode), dan pencarian web dan GitHub tidak menemukan repositori. **Keputusan Abyan:** tulis sendiri dari deskripsi paper (naskah akademik mewajibkan kode dilampirkan, jadi kode sendiri lebih aman). Dasar algoritma: Li et al. (2022); kode resmi Li-Chongyi/Zero-DCE_extension tidak mencantumkan lisensi, jadi hanya dibaca sebagai acuan, jangan ditempel ke naskah atau repo. Rasio reduksi MLP channel attention tidak disebut paper: catat sebagai pilihan desain.
+- [ ] Lisensi kode: repo `Xiation/skripsi-workspace` publik. Ultralytics berlisensi AGPL-3.0; kode turunan yang dipublikasikan perlu mengikuti. Kode TinyDark-YOLO tersedia di Zenodo (doi 10.5281/zenodo.20618962), lisensi record belum dicek. `src/TinyDarkYOLO/` (belum di-git) memuat `yolo11n.pt` 5,6 MB: jangan di-commit.
 
 ## Bab 3: kalimat yang perlu disesuaikan (dicatat 1 Desember 2026, Abyan cek dulu sebelum diterapkan)
 
