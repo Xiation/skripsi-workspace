@@ -1,1 +1,17 @@
 dump
+
+# lingkungan dan cache
+.venv/
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+
+# bobot dan model (besar, bisa dibuat ulang)
+*.pt
+*.pth
+*.onnx
+runs/
+
+# dataset (besar, tidak dilacak)
+/datasets/
+/data/

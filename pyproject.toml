@@ -1,0 +1,68 @@
+[project]
+name = "lowlight-object-detection-analysis"
+version = "0.1.0"
+description = "Abyan's Bachelor Thesis Research Workspace - Low light object detection analysis in SBC"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+   "numpy>=2",
+   "pillow>=10",
+   "pyyaml>=6"
+]
+
+[dependency-groups]
+dev = [
+    "pytest >= 7.4",
+    "pyright>= 1.1",
+    "ruff >= 0.12",
+]
+
+train = [
+    "torch>=2.5", 
+    "torchvision", 
+    "ultralytics>=8.3", 
+    "onnx>=1.16", 
+    "onnxruntime>=1.20"
+]
+
+# opencv ada di sini (headless) dan bukan di dependencies inti, karena grup train sudah membawa opencv-python
+# lewat ultralytics, dan kedua paket itu menyediakan modul cv2 yang sama.
+pi = [
+    "onnxruntime>=1.20",
+    "opencv-python-headless>=4.9",
+    "psutil"
+]
+
+analysis = [
+    "pandas", "matplotlib", "scipy"
+]
+
+[build-system]
+requires = ["uv_build>=0.8,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv]
+default-groups = ["dev"]
+environments = ["sys_platform == 'linux'"]
+# train (torch, ultralytics -> opencv-python) dan pi (opencv-python-headless) tidak boleh terpasang bersamaan
+conflicts = [[{ group = "train" }, { group = "pi" }]]
+
+[tool.uv.build-backend]
+module-name = "lowlight"
+
+[tool.pytest.ini_options]
+testpaths = "tests"
+python_files = "test_*.py"
+python_classes = "Test*"
+python_functions = "test_*"
+pythonpath = [".", "src/draw"]
+
+[tool.pyright]
+include = ["src", "tests"]
+extraPaths = ["src/draw"]   # diagram_blok diimpor lewat sys.path oleh skrip di folder yang sama
+exclude = ["src/TinyDarkYOLO"]
+typeCheckingMode = "standard"
+pythonVersion = "3.12"
+
+[project.urls]
+"Homepage" = "https://github.com/Xiation/skripsi-workspace"

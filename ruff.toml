@@ -1,0 +1,9 @@
+# ruff.toml
+line-length = 120
+target-version = "py312"
+src = ["src"]
+extend-exclude = ["src/TinyDarkYOLO"]          # kode pihak ketiga
+
+[lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "C4", "RUF"]
+ignore = ["E501", "RUF001", "RUF002", "RUF003"]  # panjang baris diurus formatter, karakter seperti × dan – dipakai di dokumentasi
