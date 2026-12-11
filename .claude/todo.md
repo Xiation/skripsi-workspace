@@ -27,7 +27,8 @@ Menunggu keputusan Abyan, semuanya ada di `doc/perubahan-sisa-pra-ujian.md` (bel
 - [ ] **R4, tabel:** "Model terkuantisasi" menjadi "Model terlatih" di Tabel parameter evaluasi baris 7 (belum diterapkan).
 
 Di luar naskah markdown:
-- [ ] Sinkronisasi daftar pustaka ke Word (Hummel, Woo, Zhuo, Cui, Ma, Texas Instruments, perbaikan Zheng dan Kong).
+- [ ] Sinkronisasi naskah markdown ke Word: daftar paragraf yang berubah, baru, dan hanya ada di Word ada di `doc/sinkronisasi-markdown-ke-word.md` (dibandingkan dengan Word 29 November; centang yang sudah disalin).
+- [x] Daftar pustaka markdown digabung jadi satu daftar urut abjad, 33 entri (11 Desember 2026): Jacob (2017) dan ONNX Runtime developers (n.d.-a, n.d.-b) dibuang karena tidak dikutip. Tinggal ditempel ke Word (indentasi menggantung diatur di Word).
 - [ ] Caption Gambar 2.1: Word lama menulis "Li et al., 2021", markdown "Li et al., 2022". Pastikan tahun yang benar.
 - [ ] Gambar 3.1 direvisi (8 Desember 2026): `doc/main/images/gambar-3-1-diagram-sistem.png`, dibuat oleh `src/draw/gambar_3_1.py` (opsi `-o` jalur keluaran, `--skala`, `--tema berwarna|cetak`, `--transparan`; tema ada di `src/draw/tema_*.toml`, versi cetak hitam-putih: `doc/main/images/gambar-3-1-diagram-sistem-cetak.png`), yang memakai pustaka umum `src/draw/diagram_blok.py` (bisa dipakai untuk diagram lain, cara pakai di docstring-nya). Menunggu Abyan cek isi dan tata letaknya, lalu ganti gambar lama (`diagram_blok_sistem(1).png`) di Word. Catatan di naskah baris 73 belum diubah.
 - [ ] Gambar 3.2 (diagram perangkat keras) dan Gambar 3.3 (alur program inferensi): gambar dan caption belum ada.
