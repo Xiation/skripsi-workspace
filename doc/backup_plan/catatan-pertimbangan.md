@@ -86,7 +86,7 @@ Pilihan tengah = 2.056 citra indoor + 486 citra outdoor yang memuat botol, kursi
 - Label Train/Val/Test di `imageclasslist.txt` adalah pembagian paper ExDark, tidak dipakai di skema ini.
 - Berkas anotasi (Google Drive, 4,2 MB) dan hitungannya ada di folder sementara, **belum di workspace**. Tautan resmi ada di `Groundtruth/README.md` repo ExDark. Hitungan perlu diulang bila mau dipakai ulang.
 
-**Dampak ke naskah** (belum diterapkan, lihat `doc/perubahan-dataset-exdark-dan-rekaman.md`): butir B3-7 masih menulis "model dilatih pada seluruh 12 kelas ExDark, akurasi dihitung hanya pada empat kelas". Itu sudah tidak sesuai dan harus diganti menjadi empat kelas dengan aturan pemilihan di atas. Butir B3-10 juga menyebut "mAP@0.5 pada bagian uji ExDark dilaporkan sebagai pembanding terhadap Zheng", yang tidak berlaku lagi.
+**Dampak ke naskah** (belum diterapkan, lihat `doc/backup_plan/perubahan-dataset-exdark-dan-rekaman.md`): butir B3-7 masih menulis "model dilatih pada seluruh 12 kelas ExDark, akurasi dihitung hanya pada empat kelas". Itu sudah tidak sesuai dan harus diganti menjadi empat kelas dengan aturan pemilihan di atas. Butir B3-10 juga menyebut "mAP@0.5 pada bagian uji ExDark dilaporkan sebagai pembanding terhadap Zheng", yang tidak berlaku lagi.
 
 ### Catatan yang sengaja tidak masuk naskah (8 Desember 2026)
 

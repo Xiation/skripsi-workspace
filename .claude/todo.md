@@ -5,10 +5,10 @@ Diperbarui 8 Desember 2026 (malam). File kerja ada di `doc/main/`.
 ## Ditunda sampai setelah ujian proposal (diputuskan 8 Desember 2026)
 
 Abyan membawa naskah ke ujian apa adanya, lalu meninjau butir berikut setelahnya:
-- [ ] **B1-1:** batasan nomor 4 Bab 1 (baris 28) masih "dataset kustom untuk pelatihan dan evaluasi", bertentangan dengan Bab 3 (data latih dari ExDark). Usulan kalimat ada di `doc/perubahan-dataset-exdark-dan-rekaman.md`.
+- [ ] **B1-1:** batasan nomor 4 Bab 1 (baris 28) masih "dataset kustom untuk pelatihan dan evaluasi", bertentangan dengan Bab 3 (data latih dari ExDark). Usulan kalimat ada di `doc/backup_plan/perubahan-dataset-exdark-dan-rekaman.md`.
 - [ ] Catatan pribadi yang masih menempel di naskah: batasan 5 "(kayaknya ini ga perlu)", dan catatan di 1.6, tabel 3.6.2, 3.5.3, dan judul 3.7.7.
-- [ ] Tiga hal yang sengaja tidak masuk naskah (aturan pilihan tengah ExDark, prosedur pemilihan checkpoint, batasan data latih kecil): lihat `doc/catatan-pertimbangan.md` bagian C.
-- [x] Placeholder angka Bab 3 ([n], [t detik], [Hz], [nilai awal]) dihapus dan tabel kebutuhan sistem 3.4 dihapus (8 Desember 2026, lihat `doc/perubahan-analisis-sistem-dan-placeholder.md`).
+- [ ] Tiga hal yang sengaja tidak masuk naskah (aturan pilihan tengah ExDark, prosedur pemilihan checkpoint, batasan data latih kecil): lihat `doc/backup_plan/catatan-pertimbangan.md` bagian C.
+- [x] Placeholder angka Bab 3 ([n], [t detik], [Hz], [nilai awal]) dihapus dan tabel kebutuhan sistem 3.4 dihapus (8 Desember 2026, lihat `doc/backup_plan/perubahan-analisis-sistem-dan-placeholder.md`).
 - [ ] Periksa log 50 sampai 100 frame pertama di pengujian awal untuk memutuskan jumlah frame pemanasan (kalimat warm-up di 3.6.2 sudah memakai "dapat lebih lambat").
 
 ## Sisa penyesuaian sebelum ujian (dicatat 8 Desember 2026, malam)
@@ -18,7 +18,7 @@ Sudah diterapkan hari ini:
 - [x] "apabila" menjadi "jika" (Bab 3, 3.7.4); "di mana" di Bab 2 baris 7 menjadi "bahkan"; "Weng dan Niu" menjadi "Weng & Niu"; "analisis kebutuhan sistem" menjadi "analisis sistem" (Bab 1 baris 72); "et al" menjadi "et al." (Bab 2).
 - [x] Nomor gambar terisi: Bab 2 Gambar 2.1 sampai 2.5 (rujukan lama 2.5 dan 2.7 diubah menjadi 2.3 dan 2.5), Bab 3 Gambar 3.1 sampai 3.3. Gambar 3.3 belum punya caption.
 
-Menunggu keputusan Abyan, semuanya ada di `doc/perubahan-sisa-pra-ujian.md` (belum diterapkan):
+Menunggu keputusan Abyan, semuanya ada di `doc/backup_plan/perubahan-sisa-pra-ujian.md` (belum diterapkan):
 - [ ] **R1:** "di mana" menjadi "dengan" di Bab 2 (baris 45, 67, 83, 94, 150, 163, 169), plus ",," di baris 49.
 - [ ] **R2:** kalimat rujukan untuk Gambar 2.1 dan 2.4 (belum disebut di teks).
 - [ ] **R3:** nomor tabel Bab 3 (Tabel 3.1 sampai 3.5) dan opsi judul tabel.
@@ -27,7 +27,7 @@ Menunggu keputusan Abyan, semuanya ada di `doc/perubahan-sisa-pra-ujian.md` (bel
 - [ ] **R4, tabel:** "Model terkuantisasi" menjadi "Model terlatih" di Tabel parameter evaluasi baris 7 (belum diterapkan).
 
 Di luar naskah markdown:
-- [ ] Sinkronisasi naskah markdown ke Word: daftar paragraf yang berubah, baru, dan hanya ada di Word ada di `doc/sinkronisasi-markdown-ke-word.md` (dibandingkan dengan Word 29 November; centang yang sudah disalin).
+- [ ] Sinkronisasi naskah ke Word: salin langsung dari repo (GitHub main), diputuskan Abyan 11 Desember 2026. Jangan ikut menyalin catatan pribadi: Bab 1 batasan 5 dan catatan di 1.6, Bab 3 catatan di bawah 3.4 ("yang ada di doc/main/images"), judul kolom "Keluaran (pertimbangin ...)", dan judul 3.7.7 "(ga perlu detail)". Seluruh 1.6 tidak disalin.
 - [x] Daftar pustaka markdown digabung jadi satu daftar urut abjad, 33 entri (11 Desember 2026): Jacob (2017) dan ONNX Runtime developers (n.d.-a, n.d.-b) dibuang karena tidak dikutip. Tinggal ditempel ke Word (indentasi menggantung diatur di Word).
 - [ ] Caption Gambar 2.1: Word lama menulis "Li et al., 2021", markdown "Li et al., 2022". Pastikan tahun yang benar.
 - [ ] Gambar 3.1 direvisi (8 Desember 2026): `doc/main/images/gambar-3-1-diagram-sistem.png`, dibuat oleh `src/draw/gambar_3_1.py` (opsi `-o` jalur keluaran, `--skala`, `--tema berwarna|cetak`, `--transparan`; tema ada di `src/draw/tema_*.toml`, versi cetak hitam-putih: `doc/main/images/gambar-3-1-diagram-sistem-cetak.png`), yang memakai pustaka umum `src/draw/diagram_blok.py` (bisa dipakai untuk diagram lain, cara pakai di docstring-nya). Menunggu Abyan cek isi dan tata letaknya, lalu ganti gambar lama (`diagram_blok_sistem(1).png`) di Word. Catatan di naskah baris 73 belum diubah.
@@ -35,7 +35,7 @@ Di luar naskah markdown:
 
 ## Ditunda ke tengah penelitian: pengukuran daya PMIC menggantikan INA219 (diputuskan Abyan 10 Desember 2026)
 
-Naskah proposal tetap memakai INA219. Peralihan ke PMIC (`vcgencmd pmic_read_adc`, prototipe `src/measurement/pmic_read.py`) dipertimbangkan lagi di tengah penelitian, bila INA219 bermasalah. Rencana cadangan sudah siap di `doc/pertimbangan-pengukuran-daya-pmic.md` (pilihan A/B, percobaan kecil, 22 titik naskah yang terdampak dengan usulan kalimat). Jangan menerapkannya ke naskah sebelum Abyan meminta.
+Naskah proposal tetap memakai INA219. Peralihan ke PMIC (`vcgencmd pmic_read_adc`, prototipe `src/measurement/pmic_read.py`) dipertimbangkan lagi di tengah penelitian, bila INA219 bermasalah. Rencana cadangan sudah siap di `doc/backup_plan/pertimbangan-pengukuran-daya-pmic.md` (pilihan A/B, percobaan kecil, 22 titik naskah yang terdampak dengan usulan kalimat). Jangan menerapkannya ke naskah sebelum Abyan meminta.
 - [ ] Bila jadi beralih: putuskan A (PMIC saja) atau B (PMIC + karakterisasi sekali), kabari Mas Lukman, terapkan P1-1 sampai P3-22, ganti Gambar 3.1 dan 3.2, ganti entri daftar pustaka (hapus Texas Instruments, tambah Arm), ubah `doc/stress-test-formulasi-masalah.md` baris 27.
 
 ## Penyelarasan setelah revisi rumusan 1.2 (1 Desember 2026)
@@ -45,7 +45,7 @@ Rumusan 1.2, tambahan paragraf akhir 1.1, dan tujuan 1.4 sudah direvisi. Keputus
 - PARKIR: seluruh 1.6 Bab 1 (Metodologi): JANGAN dihapus dari markdown. Dihapus dari dokumen saat submit proposal (8 Desember 2026). Jangan disunting dulu (masih memuat ExDark, daya dinamis, energi per frame, analisis GFLOPs, dan Pareto).
 - [x] Bab 3, 3.7.5 (GFLOPs): B1 diterapkan (1 Desember 2026).
 - [x] Istilah diseragamkan menjadi "energi per inferensi" di Bab 1 (kecuali 1.6), Bab 2, dan Bab 3 (1 Desember 2026). Simbol $E_{frame}$ di Persamaan (3.5) dan (3.11) belum diubah.
-- [x] Presisi: dikunci INT8 untuk semua model di proposal (C1, C3 diterapkan 1 Desember 2026). Risiko enhancer dicatat di `doc/catatan-kuantisasi-ca-zero-dce.md`.
+- [x] Presisi: dikunci INT8 untuk semua model di proposal (C1, C3 diterapkan 1 Desember 2026). Risiko enhancer dicatat di `doc/backup_plan/catatan-kuantisasi-ca-zero-dce.md`.
 - [ ] Hitung GFLOPs CA-Zero-DCE++ pada 640 × 640 hanya jika tetap dilaporkan di Bab 3 (perkiraan jauh di bawah 0,1, belum dihitung).
 
 ## Parkir: analisis Pareto (jangan dikerjakan sebelum Abyan minta)
@@ -72,9 +72,9 @@ Rumusan 1.2, tambahan paragraf akhir 1.1, dan tujuan 1.4 sudah direvisi. Keputus
 - [ ] Pembuka 1.1: bingkai ulang motivasi keselamatan jalan, atau jelaskan dataset dalam ruangan sebagai testbed terkontrol.
 
 **Dicatat sebagai batasan atau risiko**
-- [ ] Satu model per pendekatan: kesimpulan berlaku untuk model yang diuji. (dipertimbangkan, lihat `doc/catatan-pertimbangan.md`)
-- [ ] Sensitivitas AIFI (transformer) terhadap kuantisasi statis. Penjelasan outlier aktivasi belum bersumber. (dipertimbangkan, lihat `doc/catatan-pertimbangan.md`)
-- [ ] Pelatihan dari nol pada dataset kecil empat kelas. (dipertimbangkan, lihat `doc/catatan-pertimbangan.md`)
+- [ ] Satu model per pendekatan: kesimpulan berlaku untuk model yang diuji. (dipertimbangkan, lihat `doc/backup_plan/catatan-pertimbangan.md`)
+- [ ] Sensitivitas AIFI (transformer) terhadap kuantisasi statis. Penjelasan outlier aktivasi belum bersumber. (dipertimbangkan, lihat `doc/backup_plan/catatan-pertimbangan.md`)
+- [ ] Pelatihan dari nol pada dataset kecil empat kelas. (dipertimbangkan, lihat `doc/backup_plan/catatan-pertimbangan.md`)
 - [ ] Tanpa acuan YOLO11n polos: analisis GFLOPs vs latensi bertumpu pada urutan dua model dan latensi per tahap.
 
 **Kelayakan**
@@ -145,7 +145,7 @@ Butir A1 sampai A9 sudah diterapkan ke Bab 3 (1 Desember 2026). Saat itu, setiap
 - [x] **C1. Baris 107, 3.5.3** (diputuskan 1 Desember 2026: cukup nyatakan model dikuantisasi INT8, tanpa menyebut FP32 untuk enhancer; presisi bisa diubah saat penelitian)
   - Sekarang: "Setelah dilatih, setiap model diekspor ke format ONNX dan dikuantisasi INT8 dengan metode post-training statis. Kalibrasi kuantisasi memakai subset data latih."
   - Menjadi: "Setelah dilatih, setiap model diekspor ke format ONNX dan dikuantisasi INT8 dengan metode post-training statis, dengan kalibrasi dari subset data latih."
-  - Catatan: "setiap model" mencakup enhancer, padahal risiko kuantisasi enhancer belum diuji (lihat `doc/catatan-kuantisasi-ca-zero-dce.md`). Alternatif yang tidak mengunci enhancer tanpa menyebut FP32: "Setelah dilatih, setiap model diekspor ke format ONNX, dan detektor pada kedua pendekatan dikuantisasi INT8 dengan metode post-training statis, dengan kalibrasi dari subset data latih."
+  - Catatan: "setiap model" mencakup enhancer, padahal risiko kuantisasi enhancer belum diuji (lihat `doc/backup_plan/catatan-kuantisasi-ca-zero-dce.md`). Alternatif yang tidak mengunci enhancer tanpa menyebut FP32: "Setelah dilatih, setiap model diekspor ke format ONNX, dan detektor pada kedua pendekatan dikuantisasi INT8 dengan metode post-training statis, dengan kalibrasi dari subset data latih."
 
 - [x] **C2. Baris 123, 3.6.1 Penetapan parameter**: dibatalkan. Kalimat 3.6.1 tidak diubah.
 
